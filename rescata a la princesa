@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Emiliano: El Bosque del Amor Eterno</title>
+<style>
+body {
+    margin: 0;
+    background: #000;
+    font-family: monospace;
+    overflow: hidden;
+    color: white;
+}
+
+canvas {
+    display: block;
+    margin: auto;
+    image-rendering: pixelated;
+    background: #203a43;
+}
+
+#letter {
+    position: absolute;
+    top: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    max-width: 90%;
+    background: rgba(0,0,0,0.8);
+    padding: 20px;
+    border: 2px solid #fff;
+    font-size: 18px;
+    white-space: pre-line;
+    display: none;
+}
+a{
+    color:#00ffcc;
+    text-decoration: none;
+}
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+<div id="letter"></div>
+
+<!-- Audios -->
+<audio id="bgm" loop src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3?filename=fantasy-game-background-loop-110624.mp3"></audio>
+<audio id="swordSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5a4e2c36cb.mp3?filename=sword-slash-110624.mp3"></audio>
+<audio id="roar" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8d4a8d8d21.mp3?filename=dragon-roar-110624.mp3"></audio>
+<audio id="victory" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9fcb0f3a8b.mp3?filename=success-fanfare-110624.mp3"></audio>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = 800;
+canvas.height = 450;
+
+const bgm = document.getElementById("bgm");
+const swordSound = document.getElementById("swordSound");
+const roar = document.getElementById("roar");
+const victory = document.getElementById("victory");
+const letterDiv = document.getElementById("letter");
+
+let gameState = "start"; // start, forest, dragon, tower, wedding, letter
+let playerHP = 100;
+let dragonHP = 100;
+
+function drawStartScreen(){
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#fff";
+    ctx.font = "30px monospace";
+    ctx.fillText("Emiliano: El Bosque del Amor Eterno", 50, 180);
+    ctx.font = "20px monospace";
+    ctx.fillText("Presiona ESPACIO para comenzar", 200, 240);
+}
+
+function drawForest(){
+    ctx.fillStyle = "#0a2e2e";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#fff";
+    ctx.font = "20px monospace";
+    ctx.fillText("Emiliano entra al bosque. Liora y Darion lo guían.", 150, 50);
+    ctx.fillText("Encuentras criaturas oscuras, prepárate para pelear.", 120, 80);
+    drawHealthBars();
+}
+
+function drawDragonCave(){
+    ctx.fillStyle = "#3a0000";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#ff6600";
+    ctx.fillRect(350,150,100,100); // dragon pixel box
+    ctx.fillStyle = "#fff";
+    ctx.fillText("¡Dragón! Prepara tu espada, Emiliano.", 200, 50);
+    drawHealthBars();
+}
+
+function drawTower(){
+    ctx.fillStyle = "#220022";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#fff";
+    ctx.fillText("El hechicero aparece en la torre. ¡Combate final!", 150, 50);
+}
+
+function drawWedding(){
+    ctx.fillStyle = "#333300";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#ffccff";
+    ctx.font = "25px monospace";
+    ctx.fillText("¡Emiliano y Jovanna se casan! ❤️", 180, 200);
+}
+
+function drawHealthBars(){
+    // player
+    ctx.fillStyle = "red";
+    ctx.fillRect(50,400,200,20);
+    ctx.fillStyle = "lime";
+    ctx.fillRect(50,400,200*(playerHP/100),20);
+    // dragon
+    if(gameState==="dragon"){
+        ctx.fillStyle = "red";
+        ctx.fillRect(550,400,200,20);
+        ctx.fillStyle = "orange";
+        ctx.fillRect(550,400,200*(dragonHP/100),20);
+    }
+}
+
+function update(){
+    if(gameState==="start"){
+        drawStartScreen();
+    } else if(gameState==="forest"){
+        drawForest();
+    } else if(gameState==="dragon"){
+        drawDragonCave();
+    } else if(gameState==="tower"){
+        drawTower();
+    } else if(gameState==="wedding"){
+        drawWedding();
+    }
+    requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown",(e)=>{
+    if(e.code==="Space"){
+        if(gameState==="start"){
+            bgm.play();
+            gameState="forest";
+        } else if(gameState==="forest"){
+            swordSound.play();
+            dragonHP=100;
+            gameState="dragon";
+            roar.play();
+        } else if(gameState==="dragon"){
+            swordSound.play();
+            dragonHP -= 30;
+            playerHP -= 10;
+            if(dragonHP<=0){
+                victory.play();
+                gameState="tower";
+            }
+        } else if(gameState==="tower"){
+            victory.play();
+            gameState="wedding";
+        } else if(gameState==="wedding"){
+            showLetter();
+        }
+    }
+});
+
+function showLetter(){
+    gameState="letter";
+    letterDiv.style.display="block";
+    let message = `Holis, mi amor.  
+La verdad me tarde mucho en hacer ese jueguito para ti, pero espero que te haya gustado demasiado, lamento no darte otra cosa pero es que habia estado estresada por la escuela, pero como quiera es un pequeño detalle que espero que disfrutes, gracias por estar conmigo en las buenas y en las malas, eres una persona muy especial para mi ya que me enseñaste a vivir y a amar no solo de palabra si no de corazon, me alegra poderte llamar mi novio y que pueda platicar contigo todos los dias. Tu eres la razon por la que me levanto en las mañanas y me ezfuerzo por ser una mejor persona con todos. TE AMO.`;
+    let i=0;
+    function typeWriter(){
+        if(i<message.length){
+            letterDiv.innerHTML += message.charAt(i);
+            i++;
+            setTimeout(typeWriter,30);
+        } else {
+            letterDiv.innerHTML += `<br><br><a href="https://open.spotify.com/playlist/24VltQoNDzMyWmmym6yO6H?si=o5ev0LvHSFOmk0yOxmfrcA&pi=oewFUSf-TcaUT" target="_blank">🎵 Escucha nuestra playlist aquí</a>`;
+        }
+    }
+    typeWriter();
+}
+
+update();
+</script>
+</body>
+</html>
